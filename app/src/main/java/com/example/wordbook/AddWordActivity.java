@@ -20,6 +20,8 @@ public class AddWordActivity extends AppCompatActivity {
     TextView tvTarget;
     Button btnAdd, btnClose, btnTranslate;
     DeepLApi deepLApi;
+    VocabularyDbHelper dbHelper;
+    String wordbookName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +42,9 @@ public class AddWordActivity extends AppCompatActivity {
                 .build();
         deepLApi = retrofit.create(DeepLApi.class);
 
-        String wordbookName = getIntent().getStringExtra("wordbookName");
+        dbHelper = new VocabularyDbHelper(this);
+
+         wordbookName = getIntent().getStringExtra("wordbookName");
         if (wordbookName == null) {
             wordbookName = "내 단어장";
         }
@@ -113,6 +117,12 @@ public class AddWordActivity extends AppCompatActivity {
         }
 
         Word newWord = new Word(word, reading, meaning);
+
+        boolean saved = dbHelper.addWord(word, "", meaning);
+        if (!saved) {
+            Toast.makeText(this, "이미 저장된 단어예요", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         Intent result = new Intent();
         result.putExtra("word", newWord);
